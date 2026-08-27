@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gift by Jiggiart — Bill Generator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+  :root{
+    --ink:#141414;
+    --paper:#ffffff;
+    --canvas:#f2f0ea;
+    --yellow:#f5e623;
+    --line:#e3e0d6;
+    --muted:#7a7668;
+    --danger:#c0392b;
+    --radius:2px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--canvas);
+    color:var(--ink);
+    font-family:'Poppins', system-ui, -apple-system, sans-serif;
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  .display{
+    font-family:'Poppins', sans-serif;
+    letter-spacing:0.02em;
+  }
+
+  /* ---------- Login Screen ---------- */
+  #loginScreen{
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-direction:column;
+    padding:24px;
+  }
+  .brandmark{
+    text-align:center;
+    margin-bottom:36px;
+  }
+  .brandmark .eyebrow{
+    font-size:11px;
+    letter-spacing:0.35em;
+    color:var(--muted);
+    text-transform:uppercase;
+    margin-bottom:10px;
+  }
+  .brandmark .wordmark{
+    font-size:56px;
+    font-weight:700;
+    letter-spacing:0.04em;
+    line-height:1;
+  }
+  .brandmark .sub{
+    font-size:11px;
+    letter-spacing:0.3em;
+    color:var(--muted);
+    margin-top:12px;
+    text-transform:uppercase;
+  }
+  .pin-card{
+    background:var(--paper);
+    border:1px solid var(--line);
+    padding:36px 32px;
+    width:100%;
+    max-width:320px;
+    text-align:center;
+  }
+  .pin-card h2{
+    font-size:13px;
+    letter-spacing:0.15em;
+    text-transform:uppercase;
+    color:var(--muted);
+    margin:0 0 20px;
+    font-weight:600;
+  }
+  .pin-dots{
+    display:flex;
+    justify-content:center;
+    gap:14px;
+    margin-bottom:22px;
+  }
+  .pin-dot{
+    width:14px;height:14px;
+    border-radius:50%;
+    border:2px solid var(--ink);
+    background:transparent;
+    transition:background .15s;
+  }
+  .pin-dot.filled{background:var(--ink);}
+  .pin-pad{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:10px;
+  }
+  .pin-key{
+    padding:16px 0;
+    font-size:18px;
+    background:var(--paper);
+    border:1px solid var(--line);
+    cursor:pointer;
+    font-family:inherit;
+    color:var(--ink);
+    transition:background .12s, transform .06s;
+  }
+  .pin-key:hover{background:#faf8f2;}
+  .pin-key:active{transform:scale(0.96);}
+  .pin-key.wide{grid-column:span 1;}
+  .pin-error{
+    color:var(--danger);
+    font-size:12px;
+    height:16px;
+    margin-top:14px;
+  }
+
+  /* ---------- App Shell ---------- */
+  #appScreen{display:none;min-height:100vh;}
+  .topbar{
+    background:var(--ink);
+    color:var(--paper);
+    padding:14px 20px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+  }
+  .topbar .brand{
+    font-size:15px;
+    letter-spacing:0.08em;
+    font-weight:600;
+  }
+  .topbar .brand span{color:var(--yellow);}
+  .tabs{
+    display:flex;
+    gap:0;
+  }
+  .tab-btn{
+    background:transparent;
+    border:none;
+    color:#bdbdbd;
+    padding:10px 16px;
+    font-size:12px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    cursor:pointer;
+    font-family:inherit;
+    border-bottom:2px solid transparent;
+  }
+  .tab-btn.active{color:var(--paper);border-bottom:2px solid var(--yellow);}
+  .logout-btn{
+    background:transparent;
+    border:1px solid #444;
+    color:#bdbdbd;
+    padding:7px 14px;
+    font-size:11px;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    cursor:pointer;
+    font-family:inherit;
+  }
+  .logout-btn:hover{border-color:#888;color:var(--paper);}
+
+  .main-wrap{
+    max-width:1100px;
+    margin:0 auto;
+    padding:24px 20px 80px;
+    display:none;
+  }
+  .main-wrap.active{display:block;}
+
+  .layout{
+    display:grid;
+    grid-template-columns:380px 1fr;
+    gap:24px;
+    align-items:start;
+  }
+  @media (max-width:880px){
+    .layout{grid-template-columns:1fr;}
+  }
+
+  .panel{
+    background:var(--paper);
+    border:1px solid var(--line);
+    padding:22px;
+  }
+  .panel h3{
+    font-size:11px;
+    letter-spacing:0.15em;
+    text-transform:uppercase;
+    color:var(--muted);
+    margin:0 0 16px;
+    font-weight:700;
+  }
+  .panel h3.with-divider{
+    border-bottom:1px solid var(--line);
+    padding-bottom:10px;
+  }
+  .field{margin-bottom:14px;}
+  .field label{
+    display:block;
+    font-size:11px;
+    color:var(--muted);
+    margin-bottom:5px;
+    letter-spacing:0.03em;
+  }
+  .field input, .field textarea{
+    width:100%;
+    padding:9px 10px;
+    border:1px solid var(--line);
+    background:var(--paper);
+    font-family:inherit;
+    font-size:13.5px;
+    color:var(--ink);
+  }
+  .field input:focus, .field textarea:focus{
+    outline:none;
+    border-color:var(--ink);
+  }
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+
+  .items-head{
+    display:grid;
+    grid-template-columns:1fr 70px 80px 30px;
+    gap:8px;
+    font-size:10px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:var(--muted);
+    padding:0 0 6px;
+    border-bottom:1px solid var(--line);
+    margin-bottom:8px;
+  }
+  .item-row{
+    display:grid;
+    grid-template-columns:1fr 70px 80px 30px;
+    gap:8px;
+    margin-bottom:8px;
+    align-items:center;
+  }
+  .item-row input{
+    padding:7px 8px;
+    border:1px solid var(--line);
+    font-family:inherit;
+    font-size:13px;
+  }
+  .remove-item{
+    background:none;
+    border:none;
+    color:var(--danger);
+    cursor:pointer;
+    font-size:16px;
+    line-height:1;
+  }
+  .add-item-btn{
+    background:none;
+    border:1px dashed var(--line);
+    width:100%;
+    padding:9px;
+    font-family:inherit;
+    font-size:12px;
+    color:var(--muted);
+    cursor:pointer;
+    margin-top:4px;
+  }
+  .add-item-btn:hover{border-color:var(--ink);color:var(--ink);}
+
+  .btn-primary{
+    width:100%;
+    background:var(--ink);
+    color:var(--paper);
+    border:none;
+    padding:13px;
+    font-size:12px;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    cursor:pointer;
+    font-family:inherit;
+    margin-top:8px;
+  }
+  .btn-primary:hover{background:#000;}
+  .btn-secondary{
+    width:100%;
+    background:var(--paper);
+    color:var(--ink);
+    border:1px solid var(--ink);
+    padding:12px;
+    font-size:12px;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    cursor:pointer;
+    font-family:inherit;
+    margin-top:8px;
+  }
+  .btn-secondary:hover{background:var(--yellow);border-color:var(--yellow);}
+
+  /* ---------- Invoice Preview ---------- */
+  .preview-outer{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+  }
+  #invoiceCapture{
+    background:var(--paper);
+    width:680px;
+    max-width:100%;
+    padding:50px 46px;
+    font-family:'Poppins', sans-serif;
+    color:#141414;
+  }
+  .inv-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    margin-bottom:38px;
+  }
+  .inv-header .logo-block{
+    font-family:'Poppins', sans-serif;
+  }
+  .inv-header .logo-block .name{
+    font-size:15px;
+    letter-spacing:0.05em;
+    font-weight:700;
+  }
+  .inv-header-right{text-align:right;}
+  .inv-header-right .brand-title{
+    font-family:'Poppins', sans-serif;
+    font-size:28px;
+    font-weight:500;
+  }
+  .inv-header-right .tagline{
+    font-size:12px;
+    color:#555;
+    margin-top:2px;
+  }
+  .inv-header-right .contact{
+    font-size:11.5px;
+    color:#444;
+    margin-top:10px;
+    line-height:1.7;
+  }
+  .invoice-banner{
+    background:var(--yellow);
+    padding:16px 22px;
+    font-size:26px;
+    font-weight:800;
+    letter-spacing:0.1em;
+    margin-bottom:28px;
+  }
+  .inv-meta{
+    display:flex;
+    justify-content:space-between;
+    margin-bottom:20px;
+    gap:20px;
+  }
+  .inv-meta .to-block .label{font-size:11px;font-weight:700;color:#333;margin-bottom:6px;}
+  .inv-meta .to-block .name{font-size:15px;margin-bottom:2px;}
+  .inv-meta .to-block .addr{font-size:13px;color:#555;}
+  .inv-meta .meta-rows{font-size:13px;text-align:right;}
+  .inv-meta .meta-rows .mrow{display:flex;justify-content:flex-end;gap:16px;margin-bottom:6px;}
+  .inv-meta .meta-rows .mrow .k{color:#555;}
+  .inv-meta .meta-rows .mrow .v{font-weight:700;min-width:80px;text-align:right;}
+
+  table.items-table{
+    width:100%;
+    border-collapse:collapse;
+    margin-bottom:8px;
+  }
+  table.items-table thead th{
+    text-align:left;
+    font-size:12px;
+    font-weight:700;
+    padding:8px 4px 10px;
+    border-bottom:1px solid #222;
+  }
+  table.items-table thead th:last-child, table.items-table tbody td:last-child{text-align:right;}
+  table.items-table thead th:nth-child(2), table.items-table tbody td:nth-child(2){text-align:center;}
+  table.items-table tbody td{
+    font-size:13.5px;
+    padding:12px 4px;
+    border-bottom:1px solid #e5e5e5;
+  }
+  .remaining-row{
+    display:flex;
+    justify-content:space-between;
+    padding:12px 4px;
+    border-bottom:1px solid #222;
+    font-size:13.5px;
+    margin-bottom:16px;
+  }
+  .totals-block{
+    margin-left:auto;
+    width:220px;
+    margin-bottom:26px;
+  }
+  .totals-block .trow{
+    display:flex;
+    justify-content:space-between;
+    font-size:13.5px;
+    padding:6px 0;
+  }
+  .totals-block .trow.grand{
+    border-top:1px solid #222;
+    margin-top:4px;
+    padding-top:10px;
+    font-weight:800;
+    font-size:15px;
+  }
+  .inv-footer{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    margin-top:10px;
+    margin-bottom:34px;
+  }
+  .inv-footer .pay-block{font-size:12.5px;line-height:1.7;}
+  .inv-footer .pay-block .pm-title{font-size:11px;font-weight:700;margin-bottom:4px;}
+  .inv-footer .sign-block{text-align:center;}
+  .inv-footer .sign-block .sig-name{
+    font-family:'Poppins', sans-serif;
+    font-style:italic;
+    font-weight:500;
+    font-size:15px;
+    margin-bottom:4px;
+  }
+  .inv-footer .sign-block .sig-line{
+    border-top:1px solid #222;
+    padding-top:5px;
+    font-size:10.5px;
+    color:#555;
+    letter-spacing:0.04em;
+  }
+  .inv-thanks{
+    text-align:center;
+    font-size:12px;
+    color:#555;
+    padding-top:18px;
+  }
+
+  /* ---------- History ---------- */
+  .history-list{display:flex;flex-direction:column;gap:10px;}
+  .hist-search{margin-bottom:16px;}
+  .hist-card{
+    border:1px solid var(--line);
+    padding:14px 16px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    cursor:pointer;
+    background:var(--paper);
+  }
+  .hist-card:hover{border-color:var(--ink);}
+  .hist-card .hc-left .hc-num{font-size:11px;color:var(--muted);letter-spacing:0.05em;}
+  .hist-card .hc-left .hc-name{font-size:15px;margin-top:2px;}
+  .hist-card .hc-left .hc-date{font-size:11.5px;color:var(--muted);margin-top:2px;}
+  .hist-card .hc-right{text-align:right;}
+  .hist-card .hc-right .hc-total{font-size:16px;font-weight:700;}
+  .hist-actions{display:flex;gap:6px;margin-top:6px;}
+  .hist-actions button{
+    font-size:10.5px;
+    letter-spacing:0.05em;
+    text-transform:uppercase;
+    padding:5px 9px;
+    border:1px solid var(--line);
+    background:var(--paper);
+    cursor:pointer;
+    font-family:inherit;
+  }
+  .hist-actions button:hover{border-color:var(--ink);}
+  .hist-actions button.del{color:var(--danger);}
+  .empty-state{
+    text-align:center;
+    padding:60px 20px;
+    color:var(--muted);
+    font-size:13px;
+  }
+  .empty-state .es-title{font-size:15px;color:var(--ink);margin-bottom:6px;font-weight:600;}
+
+  .toast{
+    position:fixed;
+    bottom:24px;
+    left:50%;
+    transform:translateX(-50%) translateY(20px);
+    background:var(--ink);
+    color:var(--paper);
+    padding:12px 22px;
+    font-size:13px;
+    letter-spacing:0.02em;
+    opacity:0;
+    transition:opacity .25s, transform .25s;
+    pointer-events:none;
+    z-index:999;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+</style>
+</head>
+<body>
+
+<!-- ================= LOGIN SCREEN ================= -->
+<div id="loginScreen">
+  <div class="brandmark">
+    <div class="eyebrow">Gift by</div>
+    <div class="wordmark">JIGGI<span style="font-weight:400;">ART</span></div>
+    <div class="sub">Bill Generator · Virar, Mumbai</div>
+  </div>
+  <div class="pin-card">
+    <h2>Enter PIN</h2>
+    <div class="pin-dots" id="pinDots">
+      <div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div>
+    </div>
+    <div class="pin-pad" id="pinPad">
+      <button class="pin-key" data-k="1">1</button>
+      <button class="pin-key" data-k="2">2</button>
+      <button class="pin-key" data-k="3">3</button>
+      <button class="pin-key" data-k="4">4</button>
+      <button class="pin-key" data-k="5">5</button>
+      <button class="pin-key" data-k="6">6</button>
+      <button class="pin-key" data-k="7">7</button>
+      <button class="pin-key" data-k="8">8</button>
+      <button class="pin-key" data-k="9">9</button>
+      <button class="pin-key" data-k="clear">C</button>
+      <button class="pin-key" data-k="0">0</button>
+      <button class="pin-key" data-k="back">⌫</button>
+    </div>
+    <div class="pin-error" id="pinError"></div>
+  </div>
+</div>
+
+<!-- ================= APP SCREEN ================= -->
+<div id="appScreen">
+  <div class="topbar">
+    <div class="brand">Gift by <span>Jiggiart</span></div>
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="create">New Bill</button>
+      <button class="tab-btn" data-tab="history">History</button>
+    </div>
+    <button class="logout-btn" id="logoutBtn">Log out</button>
+  </div>
+
+  <!-- ---- CREATE TAB ---- -->
+  <div class="main-wrap active" id="tab-create">
+    <div class="layout">
+
+      <!-- FORM -->
+      <div class="panel">
+        <h3 class="with-divider">Bill Details</h3>
+
+        <div class="field">
+          <label>Customer name</label>
+          <input type="text" id="custName" placeholder="e.g. Bharatbhai (Gurukrupa frame)">
+        </div>
+        <div class="field">
+          <label>Customer address / area</label>
+          <input type="text" id="custAddr" placeholder="e.g. Virar West">
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label>Invoice #</label>
+            <input type="text" id="invNum">
+          </div>
+          <div class="field">
+            <label>Date</label>
+            <input type="text" id="invDate">
+          </div>
+        </div>
+        <div class="field">
+          <label>Time</label>
+          <input type="text" id="invTime">
+        </div>
+
+        <h3 class="with-divider" style="margin-top:22px;">Items</h3>
+        <div class="items-head">
+          <div>Name</div><div>Qty/Size</div><div>Total</div><div></div>
+        </div>
+        <div id="itemsContainer"></div>
+        <button class="add-item-btn" id="addItemBtn">+ Add item</button>
+
+        <h3 class="with-divider" style="margin-top:22px;">Totals</h3>
+        <div class="row2">
+          <div class="field">
+            <label>Remaining (Rs.)</label>
+            <input type="number" id="remaining" value="0">
+          </div>
+          <div class="field">
+            <label>Tax (%)</label>
+            <input type="number" id="taxPct" value="0">
+          </div>
+        </div>
+
+        <h3 class="with-divider" style="margin-top:22px;">Payment</h3>
+        <div class="field">
+          <label>Payment method notes</label>
+          <textarea id="payNotes" rows="2" placeholder="e.g. Online Gpay, Remaining wala cut kiya">Online Gpay</textarea>
+        </div>
+        <div class="field">
+          <label>Signed by</label>
+          <input type="text" id="signedBy" value="Jigar Darji">
+        </div>
+
+        <button class="btn-primary" id="saveBillBtn">Save bill</button>
+        <button class="btn-secondary" id="downloadJpgBtn">Download JPEG</button>
+      </div>
+
+      <!-- PREVIEW -->
+      <div class="panel preview-outer">
+        <div id="invoiceCapture">
+          <div class="inv-header">
+            <div class="logo-block">
+              <div class="name">GIFT BY<br>JIGGIART</div>
+            </div>
+            <div class="inv-header-right">
+              <div class="brand-title">GiftbyJiggiart</div>
+              <div class="tagline">Best Memorable Gifts</div>
+              <div class="contact">
+                📍 Virar, Mumbai<br>
+                📞 8530888653<br>
+                📷 gift_by_jiggiart_001
+              </div>
+            </div>
+          </div>
+
+          <div class="invoice-banner">INVOICE</div>
+
+          <div class="inv-meta">
+            <div class="to-block">
+              <div class="label">INVOICE TO:</div>
+              <div class="name" id="pv-custName">—</div>
+              <div class="addr" id="pv-custAddr">—</div>
+            </div>
+            <div class="meta-rows">
+              <div class="mrow"><span class="k">Invoice#</span><span class="v" id="pv-invNum">—</span></div>
+              <div class="mrow"><span class="k">Date</span><span class="v" id="pv-invDate">—</span></div>
+              <div class="mrow"><span class="k">Timing</span><span class="v" id="pv-invTime">—</span></div>
+            </div>
+          </div>
+
+          <table class="items-table">
+            <thead>
+              <tr><th>Name</th><th>Quantity</th><th>Total</th></tr>
+            </thead>
+            <tbody id="pv-itemsBody"></tbody>
+          </table>
+
+          <div class="remaining-row">
+            <span>Remaining</span>
+            <span id="pv-remaining">Rs. 0/-</span>
+          </div>
+
+          <div class="totals-block">
+            <div class="trow"><span>Subtotal</span><span id="pv-subtotal">Rs. 0</span></div>
+            <div class="trow"><span id="pv-taxLabel">Tax (0%)</span><span id="pv-tax">Rs. 0/-</span></div>
+            <div class="trow grand"><span>Total</span><span id="pv-total">Rs. 0</span></div>
+          </div>
+
+          <div class="inv-footer">
+            <div class="pay-block">
+              <div class="pm-title">PAYMENT METHOD</div>
+              <div id="pv-payNotes">Online Gpay</div>
+            </div>
+            <div class="sign-block">
+              <div class="sig-name" id="pv-signedBy">Jigar Darji</div>
+              <div class="sig-line">Authorized Signed</div>
+            </div>
+          </div>
+
+          <div class="inv-thanks">Thankyou for your time and frame</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ---- HISTORY TAB ---- -->
+  <div class="main-wrap" id="tab-history">
+    <div class="panel">
+      <h3 class="with-divider">Bill History</h3>
+      <input type="text" class="hist-search" id="histSearch" placeholder="Search by customer name or invoice #" style="width:100%;padding:10px;border:1px solid var(--line);font-family:inherit;font-size:13.5px;">
+      <div class="history-list" id="historyList"></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============ Storage ============ */
+const STORAGE_KEY = 'jiggiart_bills';
+const AUTH_KEY = 'jiggiart_auth';
+const CORRECT_PIN = '0000';
+
+function getBills(){
+  try{ return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; }catch(e){ return []; }
+}
+function saveBills(bills){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(bills));
+}
+function nextInvoiceNumber(){
+  const bills = getBills();
+  if(bills.length === 0) return '1';
+  const nums = bills.map(b => parseInt(b.invNum)).filter(n => !isNaN(n));
+  if(nums.length === 0) return String(bills.length + 1);
+  return String(Math.max(...nums) + 1);
+}
+
+/* ============ Login / PIN ============ */
+let pinEntry = '';
+const pinDotsEl = document.getElementById('pinDots');
+const pinErrorEl = document.getElementById('pinError');
+
+function renderPinDots(){
+  const dots = pinDotsEl.querySelectorAll('.pin-dot');
+  dots.forEach((d,i) => d.classList.toggle('filled', i < pinEntry.length));
+}
+
+document.getElementById('pinPad').addEventListener('click', (e) => {
+  const btn = e.target.closest('.pin-key');
+  if(!btn) return;
+  const k = btn.dataset.k;
+  pinErrorEl.textContent = '';
+  if(k === 'clear'){
+    pinEntry = '';
+  } else if(k === 'back'){
+    pinEntry = pinEntry.slice(0, -1);
+  } else {
+    if(pinEntry.length < 4) pinEntry += k;
+  }
+  renderPinDots();
+  if(pinEntry.length === 4){
+    setTimeout(() => {
+      if(pinEntry === CORRECT_PIN){
+        sessionStorage.setItem(AUTH_KEY, '1');
+        showApp();
+      } else {
+        pinErrorEl.textContent = 'Incorrect PIN. Try again.';
+        pinEntry = '';
+        renderPinDots();
+      }
+    }, 120);
+  }
+});
+
+function showApp(){
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('appScreen').style.display = 'block';
+  initCreateTab();
+  renderHistory();
+}
+
+document.getElementById('logoutBtn').addEventListener('click', () => {
+  sessionStorage.removeItem(AUTH_KEY);
+  document.getElementById('appScreen').style.display = 'none';
+  document.getElementById('loginScreen').style.display = 'flex';
+  pinEntry = '';
+  renderPinDots();
+});
+
+if(sessionStorage.getItem(AUTH_KEY) === '1'){
+  showApp();
+}
+
+/* ============ Tabs ============ */
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.main-wrap').forEach(w => w.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+    if(btn.dataset.tab === 'history') renderHistory();
+  });
+});
+
+/* ============ Create Bill Tab ============ */
+let itemIdCounter = 0;
+
+function makeItemRow(name='', qty='', total=''){
+  itemIdCounter++;
+  const id = 'item_' + itemIdCounter;
+  const row = document.createElement('div');
+  row.className = 'item-row';
+  row.dataset.id = id;
+  row.innerHTML = `
+    <input type="text" class="it-name" placeholder="print + 0.5 inch fr" value="${escapeAttr(name)}">
+    <input type="text" class="it-qty" placeholder="5x7" value="${escapeAttr(qty)}">
+    <input type="number" class="it-total" placeholder="120" value="${escapeAttr(total)}">
+    <button class="remove-item" title="Remove">✕</button>
+  `;
+  row.querySelectorAll('input').forEach(inp => inp.addEventListener('input', updatePreview));
+  row.querySelector('.remove-item').addEventListener('click', () => {
+    row.remove();
+    updatePreview();
+  });
+  return row;
+}
+
+function escapeAttr(s){
+  return String(s).replace(/"/g, '&quot;');
+}
+function escapeHtml(s){
+  const div = document.createElement('div');
+  div.textContent = String(s);
+  return div.innerHTML;
+}
+
+function initCreateTab(){
+  const container = document.getElementById('itemsContainer');
+  if(container.children.length === 0){
+    container.appendChild(makeItemRow());
+  }
+  document.getElementById('invNum').value = nextInvoiceNumber();
+  const now = new Date();
+  document.getElementById('invDate').value = now.toLocaleDateString('en-GB', { day:'2-digit', month:'long' });
+  document.getElementById('invTime').value = now.toLocaleTimeString('en-US', { hour:'numeric', minute:'2-digit', hour12:true }).toLowerCase().replace(' ','');
+  updatePreview();
+}
+
+document.getElementById('addItemBtn').addEventListener('click', () => {
+  document.getElementById('itemsContainer').appendChild(makeItemRow());
+  updatePreview();
+});
+
+['custName','custAddr','invNum','invDate','invTime','remaining','taxPct','payNotes','signedBy'].forEach(id => {
+  document.getElementById(id).addEventListener('input', updatePreview);
+});
+
+function currentItems(){
+  return Array.from(document.querySelectorAll('#itemsContainer .item-row')).map(row => ({
+    name: row.querySelector('.it-name').value.trim(),
+    qty: row.querySelector('.it-qty').value.trim(),
+    total: parseFloat(row.querySelector('.it-total').value) || 0
+  })).filter(it => it.name || it.qty || it.total);
+}
+
+function updatePreview(){
+  const custName = document.getElementById('custName').value.trim() || '—';
+  const custAddr = document.getElementById('custAddr').value.trim() || '—';
+  const invNum = document.getElementById('invNum').value.trim() || '—';
+  const invDate = document.getElementById('invDate').value.trim() || '—';
+  const invTime = document.getElementById('invTime').value.trim() || '—';
+  const remaining = parseFloat(document.getElementById('remaining').value) || 0;
+  const taxPct = parseFloat(document.getElementById('taxPct').value) || 0;
+  const payNotes = document.getElementById('payNotes').value.trim() || '—';
+  const signedBy = document.getElementById('signedBy').value.trim() || '—';
+
+  document.getElementById('pv-custName').textContent = custName;
+  document.getElementById('pv-custAddr').textContent = custAddr;
+  document.getElementById('pv-invNum').textContent = invNum;
+  document.getElementById('pv-invDate').textContent = invDate;
+  document.getElementById('pv-invTime').textContent = invTime;
+  document.getElementById('pv-payNotes').textContent = payNotes;
+  document.getElementById('pv-signedBy').textContent = signedBy;
+
+  const items = currentItems();
+  const tbody = document.getElementById('pv-itemsBody');
+  tbody.innerHTML = '';
+  if(items.length === 0){
+    tbody.innerHTML = '<tr><td colspan="3" style="color:#999;">No items added</td></tr>';
+  } else {
+    items.forEach(it => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>${escapeHtml(it.name)}</td><td>${escapeHtml(it.qty)}</td><td>Rs. ${it.total}</td>`;
+      tbody.appendChild(tr);
+    });
+  }
+
+  const subtotal = items.reduce((sum, it) => sum + it.total, 0);
+  const taxAmt = subtotal * (taxPct / 100);
+  const total = subtotal + taxAmt;
+
+  document.getElementById('pv-remaining').textContent = `Rs. ${remaining}/-`;
+  document.getElementById('pv-subtotal').textContent = `Rs. ${subtotal}`;
+  document.getElementById('pv-taxLabel').textContent = `Tax (${taxPct}%)`;
+  document.getElementById('pv-tax').textContent = `Rs. ${taxAmt.toFixed(taxAmt % 1 === 0 ? 0 : 2)}/-`;
+  document.getElementById('pv-total').textContent = `Rs. ${total.toFixed(total % 1 === 0 ? 0 : 2)}`;
+
+  return { custName, custAddr, invNum, invDate, invTime, items, remaining, taxPct, subtotal, taxAmt, total, payNotes, signedBy };
+}
+
+/* ============ Save Bill ============ */
+document.getElementById('saveBillBtn').addEventListener('click', () => {
+  const data = updatePreview();
+  if(data.items.length === 0){
+    showToast('Add at least one item before saving.');
+    return;
+  }
+  const bills = getBills();
+  const bill = { ...data, savedAt: new Date().toISOString(), id: 'bill_' + Date.now() };
+  bills.unshift(bill);
+  saveBills(bills);
+  showToast(`Bill #${data.invNum} saved.`);
+  // reset for next bill
+  document.getElementById('itemsContainer').innerHTML = '';
+  document.getElementById('itemsContainer').appendChild(makeItemRow());
+  document.getElementById('custName').value = '';
+  document.getElementById('custAddr').value = '';
+  document.getElementById('remaining').value = '0';
+  document.getElementById('invNum').value = nextInvoiceNumber();
+  const now = new Date();
+  document.getElementById('invDate').value = now.toLocaleDateString('en-GB', { day:'2-digit', month:'long' });
+  document.getElementById('invTime').value = now.toLocaleTimeString('en-US', { hour:'numeric', minute:'2-digit', hour12:true }).toLowerCase().replace(' ','');
+  updatePreview();
+});
+
+/* ============ Download JPEG ============ */
+function downloadCurrentAsJpeg(invNumForFile){
+  const node = document.getElementById('invoiceCapture');
+  document.fonts.ready.then(() => {
+    html2canvas(node, { scale: 2, backgroundColor: '#ffffff' }).then(canvas => {
+      const link = document.createElement('a');
+      link.download = `Jiggiart_Invoice_${invNumForFile || 'draft'}.jpg`;
+      link.href = canvas.toDataURL('image/jpeg', 0.95);
+      link.click();
+    });
+  });
+}
+
+document.getElementById('downloadJpgBtn').addEventListener('click', () => {
+  const invNum = document.getElementById('invNum').value.trim() || 'draft';
+  downloadCurrentAsJpeg(invNum);
+});
+
+/* ============ History ============ */
+function renderHistory(filterText = ''){
+  const bills = getBills();
+  const listEl = document.getElementById('historyList');
+  const filtered = bills.filter(b => {
+    if(!filterText) return true;
+    const t = filterText.toLowerCase();
+    return (b.custName || '').toLowerCase().includes(t) || (b.invNum || '').toLowerCase().includes(t);
+  });
+
+  if(filtered.length === 0){
+    listEl.innerHTML = `<div class="empty-state">
+      <div class="es-title">No bills yet</div>
+      <div>Bills you save will show up here.</div>
+    </div>`;
+    return;
+  }
+
+  listEl.innerHTML = '';
+  filtered.forEach(bill => {
+    const card = document.createElement('div');
+    card.className = 'hist-card';
+    const savedDate = new Date(bill.savedAt);
+    card.innerHTML = `
+      <div class="hc-left">
+        <div class="hc-num">Invoice #${escapeHtml(bill.invNum)}</div>
+        <div class="hc-name">${escapeHtml(bill.custName || 'No name')}</div>
+        <div class="hc-date">${escapeHtml(bill.invDate)} · ${escapeHtml(bill.invTime)}</div>
+        <div class="hist-actions">
+          <button class="reopen">Reopen</button>
+          <button class="redownload">JPEG</button>
+          <button class="del">Delete</button>
+        </div>
+      </div>
+      <div class="hc-right">
+        <div class="hc-total">Rs. ${bill.total.toFixed(bill.total % 1 === 0 ? 0 : 2)}</div>
+      </div>
+    `;
+    card.querySelector('.reopen').addEventListener('click', (e) => {
+      e.stopPropagation();
+      reopenBill(bill);
+    });
+    card.querySelector('.redownload').addEventListener('click', (e) => {
+      e.stopPropagation();
+      reopenBill(bill);
+      setTimeout(() => downloadCurrentAsJpeg(bill.invNum), 150);
+    });
+    card.querySelector('.del').addEventListener('click', (e) => {
+      e.stopPropagation();
+      if(confirm(`Delete invoice #${bill.invNum}?`)){
+        const remaining = getBills().filter(b => b.id !== bill.id);
+        saveBills(remaining);
+        renderHistory(document.getElementById('histSearch').value);
+        showToast('Bill deleted.');
+      }
+    });
+    listEl.appendChild(card);
+  });
+}
+
+function reopenBill(bill){
+  document.querySelector('.tab-btn[data-tab="create"]').click();
+  document.getElementById('custName').value = bill.custName === '—' ? '' : bill.custName;
+  document.getElementById('custAddr').value = bill.custAddr === '—' ? '' : bill.custAddr;
+  document.getElementById('invNum').value = bill.invNum;
+  document.getElementById('invDate').value = bill.invDate;
+  document.getElementById('invTime').value = bill.invTime;
+  document.getElementById('remaining').value = bill.remaining;
+  document.getElementById('taxPct').value = bill.taxPct;
+  document.getElementById('payNotes').value = bill.payNotes === '—' ? '' : bill.payNotes;
+  document.getElementById('signedBy').value = bill.signedBy === '—' ? '' : bill.signedBy;
+
+  const container = document.getElementById('itemsContainer');
+  container.innerHTML = '';
+  bill.items.forEach(it => container.appendChild(makeItemRow(it.name, it.qty, it.total)));
+  if(bill.items.length === 0) container.appendChild(makeItemRow());
+  updatePreview();
+  showToast(`Loaded invoice #${bill.invNum}`);
+}
+
+document.getElementById('histSearch').addEventListener('input', (e) => {
+  renderHistory(e.target.value);
+});
+
+/* ============ Toast ============ */
+let toastTimeout;
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimeout);
+  toastTimeout = setTimeout(() => t.classList.remove('show'), 2400);
+}
+</script>
+</body>
+</html>
